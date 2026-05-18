@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Aula 3: Embargos ao TST e Agravo Interno - Prof. Adriano Március</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Sans:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {--azul: #1a3a6e; --azul2: #2563eb; --azul3: #3b82f6; --ouro: #c9a84c; --ouro2: #f0c96a; --bg: #0d1b2a; --txt: #e8edf5; --txt2: #9db4cc; --verde: #22c55e; --verm: #ef4444; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--txt); height: 100vh; overflow: hidden; cursor: none; }
+        
+        #cursor { width: 14px; height: 14px; border: 2px solid var(--ouro); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transition: transform .1s ease; mix-blend-mode: difference; }
+        #cursor.big { transform: scale(3); opacity: .5; }
+        #progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--ouro), var(--azul3)); transition: width .4s ease; z-index: 100; width: 0%; }
+        
+        .slide { display: none; position: absolute; inset: 0; flex-direction: column; justify-content: center; align-items: center; padding: 35px 60px; animation: slideIn .45s cubic-bezier(.22,1,.36,1); }
+        .slide.active { display: flex; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .slide.capa { background: linear-gradient(145deg, #0a1628 0%, #112240 50%, #0d1b2a 100%); }
+        .slide.teoria { background: linear-gradient(145deg, #0d1b2a, #112240); }
+        .slide.pratica { background: linear-gradient(145deg, #0a1a0e, #0d1b2a); }
+        
+        /* FONTES AMPLIADAS (+20%) */
+        .badge { font-family: 'DM Mono', monospace; font-size: 14.4px; letter-spacing: 3px; color: var(--ouro); text-transform: uppercase; border: 1px solid rgba(201,168,76,.4); padding: 6px 18px; border-radius: 40px; margin-bottom: 18px; }
+        .capa-title { font-family: 'Playfair Display', serif; font-size: clamp(33px, 5vw, 55px); font-weight: 900; text-align: center; background: linear-gradient(135deg, #ffffff 30%, var(--ouro2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.1; margin-bottom: 12px;}
+        .author { font-size: 19.2px; color: var(--ouro); font-weight: 600; margin-top: 12px; }
+        
+        .slide-header {text-align: center; margin-bottom: 24px; width: 100%; max-width: 1000px; }
+        .slide-title { font-family: 'Playfair Display', serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; color: #fff; }
+        
+        .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; width: 100%; max-width: 1000px; font-size: 19.2px; line-height: 1.6; backdrop-filter: blur(10px); overflow-y: auto; max-height: 75vh; }
+        .card h3 { color: var(--ouro2); margin-bottom: 15px; font-size: 24px; font-family: 'Playfair Display', serif; }
+        .card ul { margin-left: 25px; margin-top: 10px; }
+        .card li { margin-bottom: 10px; color: var(--txt2); }
+        .card strong { color: #fff; }
+        
+        .tabela { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 16.8px; }
+        .tabela th { background: rgba(201,168,76,0.2); color: var(--ouro2); padding: 12px; text-align: left; border: 1px solid rgba(255,255,255,0.1); }
+        .tabela td { padding: 12px; border: 1px solid rgba(255,255,255,0.1); color: var(--txt); }
+
+        .destaque-box { background: rgba(201,168,76,0.1); border-left: 4px solid var(--ouro); padding: 15px 20px; margin: 20px 0; border-radius: 0 8px 8px 0; font-style: italic; }
+
+        .questao-box { background: rgba(37,99,235,.08); border: 1px solid rgba(37,99,235,.25); border-radius: 16px; padding: 25px; width: 100%; max-width: 900px; }
+        .q-enunciado { font-size: 21.6px; font-weight: 600; margin-bottom: 20px; color: #fff; line-height: 1.5; }
+        .q-opcao { display: block; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px 18px; cursor: pointer; font-size: 18px; width: 100%; text-align: left; margin-top: 12px; color: var(--txt2); transition: 0.2s; }
+        .q-opcao:hover { border-color: var(--azul3); color: #fff; background: rgba(255,255,255,0.08); }
+        .q-opcao.certa { border-color: var(--verde); color: var(--verde); background: rgba(34,197,94,0.1); pointer-events: none; }
+        .q-opcao.errada { border-color: var(--verm); color: var(--verm); background: rgba(239,68,68,0.1); pointer-events: none; }
+        .q-feedback { margin-top: 15px; padding: 12px; border-radius: 8px; font-size: 16.8px; font-weight: bold; display: none; }
+        
+        #nav { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; z-index: 200; background: rgba(13,27,42,0.9); padding: 8px 15px; border-radius: 50px; border: 1px solid rgba(255,255,255,0.1); }
+        .nav-btn { background: none; border: 1px solid rgba(255,255,255,0.2); color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; transition: 0.2s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.1); }
+        #slide-counter { font-family: 'DM Mono', monospace; font-size: 14.4px; min-width: 80px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div id="cursor"></div>
+    <div id="progress-bar"></div>
+
+    <div class="slide capa active">
+        <div class="badge">AULA 03</div>
+        <div class="capa-title">Embargos ao TST e<br>Agravo Interno</div>
+        <div class="author">Prof. Adriano Március de Souza</div>
+    </div>
+
+    <div class="slide teoria">
+        <div class="slide-header"><div class="slide-title">1. O Gênero: Embargos ao TST</div></div>
+        <div class="card">
+            <h3>As Ramificações do Art. 894 da CLT</h3>
+            <p>Previsto no artigo 894, este recurso engloba duas ramificações totalmente distintas no tribunal:</p>
+            <ul>
+                <li><strong>Embargos por Divergência (Art. 894, II):</strong> Focados em <em>Dissídios Individuais</em> (processos comuns de trabalhadores contra empresas). Servem exclusivamente para uniformizar a jurisprudência quando Turmas do TST dão decisões opostas sobre a mesma lei.</li>
+                <li><strong>Embargos Infringentes (Art. 894, I):</strong> Focados estritamente em <em>Dissídios Coletivos</em> (sindicatos/categorias).</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="slide teoria">
+        <div class="slide-header"><div class="slide-title">2. A Espécie: Embargos Infringentes</div></div>
+        <div class="card">
+            <h3>Recurso de Nicho no TST</h3>
+            <p>Trata-se de um recurso com hipótese de cabimento muito restrita e peculiar:</p>
+            <ul>
+                <li><strong>O Alvo:</strong> Serve apenas para atacar decisões <strong>não unânimes</strong> (julgadas por maioria de votos, ex: 3 a 2).</li>
+                <li><strong>A Matéria:</strong> É cabível unicamente na Seção Especializada em Dissídios Coletivos (SDC) do TST, em ações originárias que tratam de greves de âmbito nacional, acordos ou convenções coletivas que extrapolam a base territorial de um único estado.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="slide teoria">
+        <div class="slide-header"><div class="slide-title">3. Tabela de Comparação Direta</div></div>
+        <div class="card" style="padding: 15px 30px;">
+            <table class="tabela">
+                <thead>
+                    <tr>
+                        <th>Critério</th>
+                        <th>Embargos por Divergência</th>
+                        <th>Embargos Infringentes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Tipo de Dissídio</strong></td>
+                        <td>Individual (Vantagens de um trabalhador)</td>
+                        <td>Coletivo (Sindicatos / Categorias)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Exigência do Voto</strong></td>
+                        <td>Unânime ou não (relevante apenas a tese jurídica)</td>
+                        <td>Obrigatoriamente <strong>não unânime</strong> (voto vencido)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Objetivo Principal</strong></td>
+                        <td>Corrigir divergência de teses entre as Turmas</td>
+                        <td>Desfazer decisão por maioria em ação originária</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Quem Julga</strong></td>
+                        <td>Subseção I de Dissídios Individuais (SBDI-1)</td>
+                        <td>Seção Especializada em Dissídios Coletivos (SDC)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Base Legal</strong></td>
+                        <td>Art. 894, inciso II da CLT</td>
+                        <td>Art. 894, inciso I da CLT</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="slide teoria">
+        <div class="slide-header"><div class="slide-title">4. Agravo Interno (Art. 1.021 CPC)</div></div>
+        <div class="card">
+            <h3>Contra Decisões Monocráticas</h3>
+            <p>O Agravo Interno serve para impugnar <strong>decisões proferidas individualmente (monocráticas)</strong> pelo Relator no Tribunal.</p>
+            <ul>
+                <li><strong>Objetivo:</strong> Forçar o Relator a levar o caso para o <strong>Colegiado</strong> (Turma ou Pleno).</li>
+                <li><strong>Preparo:</strong> Totalmente isento de preparo (não exige custas nem depósito).</li>
+            </ul>
+            <div class="destaque-box" style="color: var(--verm);">
+                Cuidado: Se o Agravo Interno for declarado manifestamente improcedente ou protelatório por votação unânime, o Tribunal condenará o agravante a pagar multa de 1% a 5% do valor da causa.
+            </div>
+        </div>
+    </div>
+
+    <div class="slide pratica">
+        <div class="slide-header"><div class="slide-title">Questão Prática 01</div></div>
+        <div class="questao-box">
+            <p class="q-enunciado">A 2ª Turma do TST negou provimento ao Recurso de Revista de uma empresa. Contudo, a empresa descobriu que a 8ª Turma do mesmo TST, em caso idêntico, decidiu de forma diametralmente oposta. Qual o recurso cabível para unificar este entendimento?</p>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Os Embargos Infringentes aplicam-se a dissídios coletivos.')">A) Embargos Infringentes para a SDC.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Correto! Os Embargos por Divergência (Art. 894, II, CLT) servem justamente para sanar divergência entre as Turmas do TST em dissídios individuais.')">B) Embargos por Divergência para a SBDI-1 do TST.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Agravo Interno ataca decisão monocrática de relator, não de Turma.')">C) Agravo Interno.</button>
+            <div class="q-feedback"></div>
+        </div>
+    </div>
+
+    <div class="slide pratica">
+        <div class="slide-header"><div class="slide-title">Questão Prática 02</div></div>
+        <div class="questao-box">
+            <p class="q-enunciado">Em uma ação originária no TST envolvendo uma greve de âmbito nacional (Dissídio Coletivo), a Seção Especializada (SDC) profere um acórdão não unânime (decisão por maioria). Qual é o recurso cabível para atacar essa decisão dividida?</p>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Excelente! Os Embargos Infringentes (Art. 894, I) são o recurso exato para atacar decisões não unânimes em Dissídios Coletivos no TST.')">A) Embargos Infringentes.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Embargos por Divergência são para dissídios individuais.')">B) Embargos por Divergência.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. O Recurso Extraordinário só seria cabível se houvesse ofensa direta à Constituição.')">C) Recurso Extraordinário imediato.</button>
+            <div class="q-feedback"></div>
+        </div>
+    </div>
+
+    <div class="slide pratica">
+        <div class="slide-header"><div class="slide-title">Questão Prática 03</div></div>
+        <div class="questao-box">
+            <p class="q-enunciado">O Ministro Relator no TST, por meio de decisão monocrática (individual), negou seguimento a um Agravo de Instrumento. A parte não concorda com essa decisão solitária do Ministro. Qual a medida cabível?</p>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Embargos são para decisões colegiadas de Turma.')">A) Embargos ao TST.</button>
+            <button class="q-opcao" onclick="responder(this, 'certa', 'Perfeito! Contra decisão individual de relator cabe Agravo Interno para forçar a análise do Colegiado.')">B) Agravo Interno.</button>
+            <button class="q-opcao" onclick="responder(this, 'errada', 'Errado. Agravo de Instrumento serve para destrancar recurso negado nas instâncias inferiores.')">C) Agravo de Instrumento novamente.</button>
+            <div class="q-feedback"></div>
+        </div>
+    </div>
+
+    <div class="slide capa">
+        <div class="badge">CONCLUÍDO</div>
+        <div class="capa-title">Aula 3 Finalizada!</div>
+        <div class="author">Dúvidas? Entre em contato com o Prof. Adriano Március.</div>
+    </div>
+
+    <div id="nav">
+        <button class="nav-btn" onclick="prevSlide()" title="Anterior">&lt;</button>
+        <span id="slide-counter">1 / 9</span>
+        <button class="nav-btn" onclick="nextSlide()" title="Próximo">&gt;</button>
+    </div>
+
+    <script>
+        const slidesList = document.querySelectorAll(".slide");
+        const totalSlides = slidesList.length;
+        const progressBar = document.getElementById("progress-bar");
+        const counter = document.getElementById("slide-counter");
+        let current = 0;
+
+        function showSlide(i) {
+            slidesList.forEach(s => s.classList.remove("active"));
+            slidesList[i].classList.add("active");
+            current = i;
+            if(counter) counter.textContent = (current + 1) + " / " + totalSlides;
+            if(progressBar) progressBar.style.width = ((current + 1) / totalSlides * 100) + "%";
+        }
+
+        function nextSlide() { if (current < totalSlides - 1) showSlide(current + 1); }
+        function prevSlide() { if (current > 0) showSlide(current - 1); }
+
+        function responder(btn, tipo, feedback) {
+            const box = btn.closest('.questao-box');
+            if (box.dataset.respondido) return;
+            box.dataset.respondido = "1";
+            btn.classList.add(tipo);
+            const fbDiv = box.querySelector('.q-feedback');
+            fbDiv.textContent = feedback;
+            fbDiv.className = 'q-feedback ' + tipo;
+            fbDiv.style.display = 'block';
+            fbDiv.style.background = tipo === 'certa' ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)';
+            fbDiv.style.color = tipo === 'certa' ? '#86efac' : '#fca5a5';
+        }
+
+        document.addEventListener("keydown", e => {
+            switch(e.key){
+                case "ArrowRight": case "PageDown": case " ": nextSlide(); break;
+                case "ArrowLeft": case "PageUp": prevSlide(); break;
+            }
+        });
+
+        const cur = document.getElementById("cursor");
+        document.addEventListener("mousemove", e => {
+            cur.style.transform = `translate(${e.clientX - 7}px, ${e.clientY - 7}px)`;
+        });
+        document.addEventListener("mousedown", () => cur.classList.add("big"));
+        document.addEventListener("mouseup", () => cur.classList.remove("big"));
+
+        showSlide(0);
+    </script>
+</body>
+</html>
